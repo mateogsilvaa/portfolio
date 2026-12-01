@@ -14,6 +14,7 @@
 - [Mundo Atletismo](https://mundoatletismo.es): Cofundador. Web con los resultados del atletismo español: marcas, atletas, clubes, pistas, rankings y mínimas.
 - [Lanedata](https://lanedata.es): Fundador. Periodismo de datos sobre el atletismo español.
 - [Bicifastness](https://bicifastness.es): Creador. Liga para usuarios de BiciMAD en Madrid. Proyecto independiente, sin relación con BiciMAD ni la EMT.
+- [verifa11y](https://github.com/mateogsilvaa/verifa11y): Creador. Herramienta de código abierto (Apache-2.0) que encuentra fallos de accesibilidad WCAG en HTML, escribe el arreglo mínimo y solo lo da por bueno si supera seis comprobaciones en un navegador real. Incluye servidor MCP y GitHub Action. Web: https://mateogsilvaa.github.io/verifa11y/
 - [Tripfinder](https://tripfinder.es): Creador. Buscador de vuelos baratos de fin de semana desde Madrid con avisos de precio.
 - [Aire Claro](https://aireclaro.netlify.app): propuesta premiada de sensores, avisos vecinales y web pública para vigilar la futura planta de biometano de San Esteban de Gormaz (Soria). Demo con datos simulados.
 

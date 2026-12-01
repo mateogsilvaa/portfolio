@@ -131,16 +131,16 @@
 .splash img { width: clamp(150px, 20vw, 280px); transition: transform 1s var(--ease), opacity .6s; animation: breathe 2.6s ease-in-out infinite; }
 .splash .mono { position: absolute; bottom: 36px; left: 0; right: 0; text-align: center; opacity: .8; animation: blink 2.6s ease-in-out infinite; }
 .splash:hover img { animation-play-state: paused; transform: scale(1.06) rotate(-4deg); }
-.splash canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.splash img, .splash .mono { position: relative; z-index: 1; }
+.splash img, .splash .mono { position: relative; z-index: 2; }
 .splash .mono { position: absolute; }
-.splash.go { background: transparent; cursor: default; }
-.splash.go img { animation: pop .32s var(--ease) forwards; }
-.splash.go .mono { opacity: 0; transition: opacity .2s; animation: none; }
-@keyframes pop { 40% { transform: scale(1.18); } 100% { transform: scale(0); opacity: 0; } }
+.splash.go { background: transparent; cursor: default; pointer-events: none; }
+.splash.go img { animation: pop .38s cubic-bezier(.3,.7,.4,1) forwards; }
+.splash.go .mono { opacity: 0; transition: opacity .15s; animation: none; }
+.splat { position: absolute; left: 0; top: 0; will-change: transform, opacity; pointer-events: none; }
+.splat svg { display: block; width: 100%; height: 100%; }
+@keyframes pop { 35% { transform: scale(1.15); } 100% { transform: scale(.2); opacity: 0; } }
 @keyframes breathe { 50% { transform: scale(1.04); } }
 @keyframes blink { 50% { opacity: .45; } }
-.splash-on:not(.splash-go) .hero__name i, .splash-on:not(.splash-go) .hero__bar > * { animation-play-state: paused; }
 
 /* Portada: línea y accesos bajo el nombre */
 .hero__bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--ink); }
@@ -153,7 +153,7 @@
 <script>document.documentElement.classList.add("js");try{if(!sessionStorage.getItem("mgs-in")&&!sessionStorage.getItem("mgs-nav")&&!location.hash)document.documentElement.classList.add("splash-on")}catch(e){}</script>
 </head>
 <body data-page="inicio">
-<button class="splash" type="button" aria-label="Enter the site"><canvas aria-hidden="true"></canvas><img src="/assets/brand/logo-m-splash.svg" alt="m."><span class="mono">Click to enter</span></button>
+<button class="splash" type="button" aria-label="Enter the site"><img src="/assets/brand/logo-m-splash.svg" alt="m."><span class="mono">Click to enter</span></button>
 <main>
 <section class="hero" id="inicio">
   <h1 class="hero__name"><span><i>Mateo</i></span><span><i>González</i></span><span><i>Silva<b class="dot">.</b></i></span></h1>
@@ -232,7 +232,7 @@
 const P = [
   ["mundo-atletismo", "Mundo Atletismo", "Co-founder", "https://mundoatletismo.es", "Every result in Spanish athletics on one website: each mark linked to its athlete, club and track, with rankings that update themselves.", "", "#f1e2c8", "#1a1206", "#e2531f", [["6,1 M", "marcas"], ["242.574", "atletas"], ["3.221", "clubes"]]],
   ["lanedata", "Lanedata", "Fundador", "https://lanedata.es", "Articles that answer questions about Spanish athletics with data: who improves, when and why.", "", "#0f3a22", "#eaf5ec", "#7be38f", []],
-  ["verifa11y", "verifa11y", "Creador", "https://mateogsilvaa.github.io/verifa11y/", "An open-source tool that fixes accessibility issues in web pages and only keeps the fixes that pass six checks in a real browser.", "", "#0d1b2a", "#e8eef6", "#4fd18b", []],
+  ["verifa11y", "verifa11y", "Creador", "https://mateogsilvaa.github.io/verifa11y/", "An open-source tool that fixes accessibility issues in web pages and only keeps the fixes that pass six checks in a real browser.", "", "#08090a", "#eef1ef", "#4ade80", []],
   ["bicifastness", "Bicifastness", "Creador", "https://bicifastness.es", "Your BiciMAD rides turned into a competition: pace, distance and consistency score points, and clans conquer stations.", "/assets/bicifastness.jpg", "#2b45ff", "#ffffff", "#ffd400", []],
   ["tripfinder", "Tripfinder", "Creador", "https://tripfinder.es", "Finds weekend flights from Madrid and compares each price with what that route usually costs: it only shows the ones that are cheaper than usual.", "", "#161616", "#f3f1ec", "#2b45ff", []],
 ];
@@ -306,51 +306,69 @@ mail.innerHTML = mail.innerHTML.split(/(<br>)/).map((p) => p === "<br>" ? p : [.
 })();
 </script>
 <script>
-// Entrada: al pulsar el logo, explota en manchas de pintura que dejan ver la web
+// Entrada: al pulsar el logo, el azul revienta en manchas de pintura que salen volando y dejan ver la web
 (() => {
   const root = document.documentElement, sp = document.querySelector(".splash");
   if (!root.classList.contains("splash-on")) { sp.remove(); return; }
   sp.focus({ preventScroll: true });
-  const cv = sp.querySelector("canvas"), ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
-  let W, H;
-  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#2b45ff"; ctx.fillRect(0, 0, W, H); };
-  size(); addEventListener("resize", () => { if (!done) size(); });
   let done = false;
   const end = () => { root.classList.remove("splash-on", "splash-go"); sp.remove(); dispatchEvent(new Event("mgs:enter")); };
   const R = (a, b) => a + Math.random() * (b - a);
-  // Mancha: un círculo grande con gotas pegadas alrededor
-  const blob = (x, y, r) => {
-    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-    for (let i = 0; i < 7; i++) { const a = R(0, 7), d = r * R(.7, 1.15); ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * R(.25, .5), 0, 7); ctx.fill(); }
+  // Forma de mancha: contorno irregular y suave (Catmull-Rom a Bézier) en un cuadro de 100x100
+  const shape = () => {
+    const n = 11, pts = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r = R(34, 50); pts.push([50 + Math.cos(a) * r, 50 + Math.sin(a) * r]); }
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    return d + "Z";
   };
-  const enter = (e) => {
+  const splat = (x, y, size, color) => {
+    const el = document.createElement("div"); el.className = "splat";
+    el.style.cssText = `width:${size}px;height:${size}px;transform:translate(${x - size / 2}px,${y - size / 2}px)`;
+    el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="${color}" d="${shape()}"/></svg>`;
+    sp.append(el); return el;
+  };
+  // Se preparan las manchas antes del clic (azul sobre azul, invisibles) para que la animación arranque sin tirones
+  let prep = null;
+  const prepare = () => {
+    sp.querySelectorAll(".splat").forEach((e) => e.remove());
+    const W = innerWidth, H = innerHeight, b = sp.querySelector("img").getBoundingClientRect();
+    const ox = b.left + b.width / 2, oy = b.top + b.height / 2, far = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy));
+    const pieces = [], drops = [];
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + R(-.15, .15); pieces.push([Math.cos(a) * far * .32, Math.sin(a) * far * .32, far * R(1, 1.15)]); }
+    for (let i = 0; i < 9; i++) { const a = (i + .5) / 9 * Math.PI * 2 + R(-.2, .2); pieces.push([Math.cos(a) * far * .85, Math.sin(a) * far * .85, far * R(.9, 1.1)]); }
+    prep = { far, ox, oy,
+      pieces: pieces.map(([dx, dy, size]) => ({ el: splat(ox + dx, oy + dy, size, "#2b45ff"), x0: ox + dx - size / 2, y0: oy + dy - size / 2, a: Math.atan2(dy, dx) })),
+      drops: Array.from({ length: 22 }, () => { const size = R(14, 70), el = splat(ox, oy, size, Math.random() < .6 ? "#0e0e0e" : "#2b45ff"); el.style.opacity = 0; return { el, x0: ox - size / 2, y0: oy - size / 2 }; }),
+    };
+  };
+  requestAnimationFrame(prepare);
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (!done) prepare(); }, 150); });
+  const enter = () => {
     if (done) return; done = true;
     try { sessionStorage.setItem("mgs-in", "1"); } catch (err) {}
-    if (window.MGS && MGS.reduce) return end();
-    const img = sp.querySelector("img").getBoundingClientRect();
-    const ox = img.left + img.width / 2, oy = img.top + img.height / 2;
+    if ((window.MGS && MGS.reduce) || !prep) return end();
+    const { far, pieces, drops } = prep, anims = [], ease = "cubic-bezier(.16,.84,.3,1)";
     sp.classList.add("go"); root.classList.add("splash-go");
-    const far = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy));
-    // Gotas que salen disparadas: primero pintan, luego abren agujeros
-    const drops = Array.from({ length: 46 }, () => { const a = R(0, 6.283), v = R(.35, 1); return { a, v, r: R(10, 46) * (1.2 - v), c: Math.random() < .55 ? "#0e0e0e" : "#ffffff" }; });
-    const holes = Array.from({ length: 9 }, () => { const a = R(0, 6.283), d = R(.15, .7) * far; return { x: ox + Math.cos(a) * d, y: oy + Math.sin(a) * d, s: R(.18, .32) * far, t: R(.08, .3) }; });
-    const t0 = performance.now(), T = 1250;
-    const ease = (k) => 1 - Math.pow(1 - k, 3);
-    const frame = (now) => {
-      const k = Math.min(1, (now - t0) / T);
-      // 1) pintura que vuela desde el logo
-      if (k < .55) {
-        ctx.globalCompositeOperation = "source-over";
-        const kk = ease(k / .55);
-        drops.forEach((d) => { ctx.fillStyle = d.c; const dist = kk * d.v * far * .75; blob(ox + Math.cos(d.a) * dist, oy + Math.sin(d.a) * dist, d.r * (1 - kk * .4)); });
-      }
-      // 2) las manchas se comen el azul y aparece la web
-      ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "#000";
-      blob(ox, oy, ease(Math.max(0, (k - .12) / .88)) * far * 1.05);
-      holes.forEach((h) => { const q = Math.max(0, (k - h.t) / (1 - h.t)); if (q > 0) blob(h.x, h.y, ease(q) * h.s * 2.2); });
-      if (k < 1) requestAnimationFrame(frame); else end();
-    };
-    requestAnimationFrame(frame);
+    pieces.forEach(({ el, x0, y0, a }) => {
+      const push = far * R(.9, 1.2);
+      anims.push(el.animate([
+        { transform: `translate(${x0}px,${y0}px) scale(1) rotate(0deg)` },
+        { transform: `translate(${x0 + Math.cos(a) * push}px,${y0 + Math.sin(a) * push}px) scale(${R(.35, .6)}) rotate(${R(-25, 25)}deg)` },
+      ], { duration: R(850, 1050), easing: ease, fill: "forwards" }));
+    });
+    drops.forEach(({ el, x0, y0 }) => {
+      const a = R(0, 6.28), dist = far * R(.35, 1.05);
+      anims.push(el.animate([
+        { transform: `translate(${x0}px,${y0}px) scale(.2)`, opacity: 1 },
+        { transform: `translate(${x0 + Math.cos(a) * dist * .7}px,${y0 + Math.sin(a) * dist * .7}px) scale(1.1)`, opacity: 1, offset: .55 },
+        { transform: `translate(${x0 + Math.cos(a) * dist}px,${y0 + Math.sin(a) * dist}px) scale(.9)`, opacity: 0 },
+      ], { duration: R(650, 950), delay: R(0, 80), easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" }));
+    });
+    Promise.all(anims.map((x) => x.finished)).then(end);
   };
   sp.addEventListener("click", enter);
   addEventListener("keydown", (e) => { if (!done && (e.key === "Enter" || e.key === " " || e.key === "ArrowDown")) { e.preventDefault(); enter(); } });

@@ -130,7 +130,8 @@
 .splash-on .splash { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; width: 100%; border: 0; background: var(--hot); color: #fff; cursor: pointer; transition: transform 1s var(--ease); }
 .splash img { width: clamp(150px, 20vw, 280px); transition: transform 1s var(--ease), opacity .6s; animation: breathe 2.6s ease-in-out infinite; }
 .splash .mono { position: absolute; bottom: 36px; left: 0; right: 0; text-align: center; opacity: .8; animation: blink 2.6s ease-in-out infinite; }
-.splash:not(.go):hover img { animation: buzz .32s linear infinite; }
+.splash img { padding: 18px; box-sizing: content-box; }
+.splash:not(.go) img:hover { animation: buzz .32s linear infinite; }
 @keyframes buzz { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-1.5px, 1px); } 40% { transform: translate(1.5px, -1px); } 60% { transform: translate(-1px, -1.5px); } 80% { transform: translate(1px, 1.5px); } }
 .scard__n img { width: 30px; height: 30px; border-radius: 8px; }
 .scard__n { align-items: center; opacity: 1 !important; }
@@ -158,7 +159,7 @@
 <script>document.documentElement.classList.add("js");try{if(!location.hash)document.documentElement.classList.add("splash-on")}catch(e){}</script>
 </head>
 <body data-page="inicio">
-<button class="splash" type="button" aria-label="Entrar en la web"><img src="/assets/brand/logo-m-splash.svg" alt="m."><span class="mono">Pulsa para entrar</span></button>
+<button class="splash" type="button" aria-label="Entrar en la web"><img src="/assets/brand/logo-m-splash.svg" alt="m."></button>
 <main>
 <section class="hero" id="inicio">
   <h1 class="hero__name"><span><i>Mateo</i></span><span><i>González</i></span><span><i>Silva<b class="dot">.</b></i></span></h1>

@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://mateogsilvaa.es/assets/brand/mark-white-on-dark.png" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#f3f1ec" />
+<link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -130,11 +131,16 @@
 .splash img { width: clamp(150px, 20vw, 280px); transition: transform 1s var(--ease), opacity .6s; animation: breathe 2.6s ease-in-out infinite; }
 .splash .mono { position: absolute; bottom: 36px; left: 0; right: 0; text-align: center; opacity: .8; animation: blink 2.6s ease-in-out infinite; }
 .splash:hover img { animation-play-state: paused; transform: scale(1.06) rotate(-4deg); }
-.splash.out { transform: translateY(-100%); }
-.splash.out img { transform: translateY(30vh) scale(.6); opacity: 0; }
+.splash canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.splash img, .splash .mono { position: relative; z-index: 1; }
+.splash .mono { position: absolute; }
+.splash.go { background: transparent; cursor: default; }
+.splash.go img { animation: pop .32s var(--ease) forwards; }
+.splash.go .mono { opacity: 0; transition: opacity .2s; animation: none; }
+@keyframes pop { 40% { transform: scale(1.18); } 100% { transform: scale(0); opacity: 0; } }
 @keyframes breathe { 50% { transform: scale(1.04); } }
 @keyframes blink { 50% { opacity: .45; } }
-.splash-on .hero__name i, .splash-on .hero__bar > * { animation-play-state: paused; }
+.splash-on:not(.splash-go) .hero__name i, .splash-on:not(.splash-go) .hero__bar > * { animation-play-state: paused; }
 
 /* Portada: línea y accesos bajo el nombre */
 .hero__bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--ink); }
@@ -147,7 +153,7 @@
 <script>document.documentElement.classList.add("js");try{if(!sessionStorage.getItem("mgs-in")&&!sessionStorage.getItem("mgs-nav")&&!location.hash)document.documentElement.classList.add("splash-on")}catch(e){}</script>
 </head>
 <body data-page="inicio">
-<button class="splash" type="button" aria-label="Entrar en la web"><img src="/assets/brand/logo-m-splash.svg" alt="m."><span class="mono">Pulsa para entrar</span></button>
+<button class="splash" type="button" aria-label="Entrar en la web"><canvas aria-hidden="true"></canvas><img src="/assets/brand/logo-m-splash.svg" alt="m."><span class="mono">Pulsa para entrar</span></button>
 <main>
 <section class="hero" id="inicio">
   <h1 class="hero__name"><span><i>Mateo</i></span><span><i>González</i></span><span><i>Silva<b class="dot">.</b></i></span></h1>
@@ -300,19 +306,51 @@ mail.innerHTML = mail.innerHTML.split(/(<br>)/).map((p) => p === "<br>" ? p : [.
 })();
 </script>
 <script>
-// Entrada: al pulsar, la pantalla azul sube y arranca la portada
+// Entrada: al pulsar el logo, explota en manchas de pintura que dejan ver la web
 (() => {
   const root = document.documentElement, sp = document.querySelector(".splash");
   if (!root.classList.contains("splash-on")) { sp.remove(); return; }
   sp.focus({ preventScroll: true });
+  const cv = sp.querySelector("canvas"), ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
+  let W, H;
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#2b45ff"; ctx.fillRect(0, 0, W, H); };
+  size(); addEventListener("resize", () => { if (!done) size(); });
   let done = false;
-  const enter = () => {
+  const end = () => { root.classList.remove("splash-on", "splash-go"); sp.remove(); dispatchEvent(new Event("mgs:enter")); };
+  const R = (a, b) => a + Math.random() * (b - a);
+  // Mancha: un círculo grande con gotas pegadas alrededor
+  const blob = (x, y, r) => {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    for (let i = 0; i < 7; i++) { const a = R(0, 7), d = r * R(.7, 1.15); ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * R(.25, .5), 0, 7); ctx.fill(); }
+  };
+  const enter = (e) => {
     if (done) return; done = true;
-    try { sessionStorage.setItem("mgs-in", "1"); } catch (e) {}
-    const end = () => { root.classList.remove("splash-on"); sp.remove(); dispatchEvent(new Event("mgs:enter")); };
+    try { sessionStorage.setItem("mgs-in", "1"); } catch (err) {}
     if (window.MGS && MGS.reduce) return end();
-    sp.classList.add("out"); setTimeout(end, 950);
-    setTimeout(() => root.classList.remove("splash-on"), 450);
+    const img = sp.querySelector("img").getBoundingClientRect();
+    const ox = img.left + img.width / 2, oy = img.top + img.height / 2;
+    sp.classList.add("go"); root.classList.add("splash-go");
+    const far = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy));
+    // Gotas que salen disparadas: primero pintan, luego abren agujeros
+    const drops = Array.from({ length: 46 }, () => { const a = R(0, 6.283), v = R(.35, 1); return { a, v, r: R(10, 46) * (1.2 - v), c: Math.random() < .55 ? "#0e0e0e" : "#ffffff" }; });
+    const holes = Array.from({ length: 9 }, () => { const a = R(0, 6.283), d = R(.15, .7) * far; return { x: ox + Math.cos(a) * d, y: oy + Math.sin(a) * d, s: R(.18, .32) * far, t: R(.08, .3) }; });
+    const t0 = performance.now(), T = 1250;
+    const ease = (k) => 1 - Math.pow(1 - k, 3);
+    const frame = (now) => {
+      const k = Math.min(1, (now - t0) / T);
+      // 1) pintura que vuela desde el logo
+      if (k < .55) {
+        ctx.globalCompositeOperation = "source-over";
+        const kk = ease(k / .55);
+        drops.forEach((d) => { ctx.fillStyle = d.c; const dist = kk * d.v * far * .75; blob(ox + Math.cos(d.a) * dist, oy + Math.sin(d.a) * dist, d.r * (1 - kk * .4)); });
+      }
+      // 2) las manchas se comen el azul y aparece la web
+      ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "#000";
+      blob(ox, oy, ease(Math.max(0, (k - .12) / .88)) * far * 1.05);
+      holes.forEach((h) => { const q = Math.max(0, (k - h.t) / (1 - h.t)); if (q > 0) blob(h.x, h.y, ease(q) * h.s * 2.2); });
+      if (k < 1) requestAnimationFrame(frame); else end();
+    };
+    requestAnimationFrame(frame);
   };
   sp.addEventListener("click", enter);
   addEventListener("keydown", (e) => { if (!done && (e.key === "Enter" || e.key === " " || e.key === "ArrowDown")) { e.preventDefault(); enter(); } });

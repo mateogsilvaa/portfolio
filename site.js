@@ -29,11 +29,12 @@
   document.body.insertAdjacentHTML("afterbegin", `
     <div class="prog" aria-hidden="true"></div>
     <header class="top mono" id="top">
-      <div class="top__l"><a class="top__logo" href="${base}" aria-label="${L("Inicio", "Home")}"><img class="mk" src="/assets/brand/logo-m-mono-white.svg" alt="m."></a><a class="lang" href="${other}${location.hash}" hreflang="${en ? "es" : "en"}" lang="${en ? "es" : "en"}" aria-label="${L("Read in English", "Leer en español")}"><span${en ? "" : ' class="on"'}>ES</span><span${en ? ' class="on"' : ""}>EN</span></a></div>
+      <div class="top__l"><a class="top__logo" href="${base}" aria-label="${L("Inicio", "Home")}"><img class="mk" src="/assets/brand/logo-m-mono-white.svg" alt="m."></a></div>
+      <div class="top__r"><a class="lang" href="${other}${location.hash}" hreflang="${en ? "es" : "en"}" lang="${en ? "es" : "en"}" aria-label="${L("Read in English", "Leer en español")}"><span${en ? "" : ' class="on"'}>ES</span><i>/</i><span${en ? ' class="on"' : ""}>EN</span></a>
       <button class="burger" type="button" aria-expanded="false" aria-controls="menu">
         <span class="burger__word"><span>${L("Menú", "Menu")}</span><span>${L("Cerrar", "Close")}</span></span>
         <span class="burger__lines" aria-hidden="true"><i></i><i></i></span>
-      </button>
+      </button></div>
     </header>
     <div class="menu" id="menu" aria-hidden="true">
       <ul class="menu__list">

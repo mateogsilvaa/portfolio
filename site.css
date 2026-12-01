@@ -366,3 +366,5 @@ img { display: block; max-width: 100%; }
 .cover .live, .cover__img { max-width: 1100px; margin-inline: auto; }
 @media (max-width: 760px) { .cover h2 { font-size: 11vw; } }
 .splash-on .top { opacity: 0; }
+.cover h2 em { font-style: normal; color: var(--a); }
+.idx b em { font-style: normal; color: #4ade80; }

@@ -130,11 +130,16 @@
 .splash-on .splash { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; width: 100%; border: 0; background: var(--hot); color: #fff; cursor: pointer; transition: transform 1s var(--ease); }
 .splash img { width: clamp(150px, 20vw, 280px); transition: transform 1s var(--ease), opacity .6s; animation: breathe 2.6s ease-in-out infinite; }
 .splash .mono { position: absolute; bottom: 36px; left: 0; right: 0; text-align: center; opacity: .8; animation: blink 2.6s ease-in-out infinite; }
-.splash:hover img { animation-play-state: paused; transform: scale(1.06) rotate(-4deg); }
+.splash:not(.go):hover img { animation: buzz .32s linear infinite; }
+@keyframes buzz { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-1.5px, 1px); } 40% { transform: translate(1.5px, -1px); } 60% { transform: translate(-1px, -1.5px); } 80% { transform: translate(1px, 1.5px); } }
+.scard__n img { width: 30px; height: 30px; border-radius: 8px; }
+.scard__n { align-items: center; opacity: 1 !important; }
+.scard__n span { opacity: .7; }
+.scard h3 em, .cover h2 em { font-style: normal; color: var(--a); }
 .splash img, .splash .mono { position: relative; z-index: 2; }
 .splash .mono { position: absolute; }
 .splash.go { background: transparent; cursor: default; pointer-events: none; }
-.splash.go img { animation: pop .38s cubic-bezier(.3,.7,.4,1) forwards; }
+.splash.go img { animation: pop .8s cubic-bezier(.3,.7,.4,1) forwards; }
 .splash.go .mono { opacity: 0; transition: opacity .15s; animation: none; }
 .splat { position: absolute; left: 0; top: 0; will-change: transform, opacity; pointer-events: none; }
 .splat svg { display: block; width: 100%; height: 100%; }
@@ -150,7 +155,7 @@
 .hero__acts { display: flex; gap: 10px; flex-wrap: wrap; animation-delay: .72s !important; }
 @media (prefers-reduced-motion: reduce) { .hero__bar > * { opacity: 1; animation: none; } .splash img, .splash .mono { animation: none; } }
 </style>
-<script>document.documentElement.classList.add("js");try{if(!sessionStorage.getItem("mgs-in")&&!sessionStorage.getItem("mgs-nav")&&!location.hash)document.documentElement.classList.add("splash-on")}catch(e){}</script>
+<script>document.documentElement.classList.add("js");try{if(!location.hash)document.documentElement.classList.add("splash-on")}catch(e){}</script>
 </head>
 <body data-page="inicio">
 <button class="splash" type="button" aria-label="Enter the site"><img src="/assets/brand/logo-m-splash.svg" alt="m."><span class="mono">Click to enter</span></button>
@@ -236,13 +241,14 @@ const P = [
   ["bicifastness", "Bicifastness", "Creador", "https://bicifastness.es", "Your BiciMAD rides turned into a competition: pace, distance and consistency score points, and clans conquer stations.", "/assets/bicifastness.jpg", "#2b45ff", "#ffffff", "#ffd400", []],
   ["tripfinder", "Tripfinder", "Creador", "https://tripfinder.es", "Finds weekend flights from Madrid and compares each price with what that route usually costs: it only shows the ones that are cheaper than usual.", "", "#161616", "#f3f1ec", "#2b45ff", []],
 ];
+const ICON = { "mundo-atletismo": "/assets/apps/mundoatletismo.png", lanedata: "/assets/apps/lanedata.png", verifa11y: "/assets/apps/verifa11y.svg", bicifastness: "/assets/apps/bicifastness.png", tripfinder: "/assets/apps/tripfinder.png" };
 const stack = document.querySelector(".stack");
 stack.innerHTML = P.map(([id, name, role, url, txt, shot, c, t, a, st], i) => `
   <article class="scard" style="--c:${c};--t:${t};--a:${a}">
     <div class="scard__in">
       <div class="scard__txt">
-        <div class="scard__n mono"><span>${String(i + 1).padStart(2, "0")} / ${String(P.length).padStart(2, "0")}</span></div>
-        <h3>${name}<span class="dot">.</span></h3>
+        <div class="scard__n mono"><img src="${ICON[id]}" alt=""><span>${String(i + 1).padStart(2, "0")} / ${String(P.length).padStart(2, "0")}</span></div>
+        <h3>${name.replace("11", "<em>11</em>")}<span class="dot">.</span></h3>
         <span class="scard__role mono">${role}</span>
         <p>${txt}</p>
         ${st.length ? `<div class="scard__stats">${st.map(([b, s]) => `<div><b>${b}</b><span class="mono">${s}</span></div>`).join("")}</div>` : ""}
@@ -349,24 +355,22 @@ mail.innerHTML = mail.innerHTML.split(/(<br>)/).map((p) => p === "<br>" ? p : [.
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (!done) prepare(); }, 150); });
   const enter = () => {
     if (done) return; done = true;
-    try { sessionStorage.setItem("mgs-in", "1"); } catch (err) {}
     if ((window.MGS && MGS.reduce) || !prep) return end();
-    const { far, pieces, drops } = prep, anims = [], ease = "cubic-bezier(.16,.84,.3,1)";
+    const { far, pieces, drops } = prep, anims = [], ease = "cubic-bezier(.5,.05,.3,1)";
     sp.classList.add("go"); root.classList.add("splash-go");
     pieces.forEach(({ el, x0, y0, a }) => {
-      const push = far * R(.9, 1.2);
+      const push = far * R(1.5, 1.9);
       anims.push(el.animate([
         { transform: `translate(${x0}px,${y0}px) scale(1) rotate(0deg)` },
-        { transform: `translate(${x0 + Math.cos(a) * push}px,${y0 + Math.sin(a) * push}px) scale(${R(.35, .6)}) rotate(${R(-25, 25)}deg)` },
-      ], { duration: R(850, 1050), easing: ease, fill: "forwards" }));
+        { transform: `translate(${x0 + Math.cos(a) * push}px,${y0 + Math.sin(a) * push}px) scale(${R(.85, 1.05)}) rotate(${R(-20, 20)}deg)` },
+      ], { duration: R(2100, 2500), easing: ease, fill: "forwards" }));
     });
     drops.forEach(({ el, x0, y0 }) => {
-      const a = R(0, 6.28), dist = far * R(.35, 1.05);
+      const a = R(0, 6.28), dist = far * R(1.2, 1.6);
       anims.push(el.animate([
         { transform: `translate(${x0}px,${y0}px) scale(.2)`, opacity: 1 },
-        { transform: `translate(${x0 + Math.cos(a) * dist * .7}px,${y0 + Math.sin(a) * dist * .7}px) scale(1.1)`, opacity: 1, offset: .55 },
-        { transform: `translate(${x0 + Math.cos(a) * dist}px,${y0 + Math.sin(a) * dist}px) scale(.9)`, opacity: 0 },
-      ], { duration: R(650, 950), delay: R(0, 80), easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" }));
+        { transform: `translate(${x0 + Math.cos(a) * dist}px,${y0 + Math.sin(a) * dist}px) scale(1.1)`, opacity: 1 },
+      ], { duration: R(1900, 2300), delay: R(0, 150), easing: "cubic-bezier(.3,.2,.3,1)", fill: "forwards" }));
     });
     Promise.all(anims.map((x) => x.finished)).then(end);
   };

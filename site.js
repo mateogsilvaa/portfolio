@@ -77,19 +77,29 @@
   addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 
-  // Webs en vivo: se cargan al acercarse, a tamaño escritorio y encogidas
+  // Webs en vivo: se cargan al acercarse, a tamaño escritorio y encogidas.
+  // En el móvil (o con ahorro de datos) se queda la captura: cargar cinco webs enteras a la vez lo atasca todo.
+  const SHOT = { "mundoatletismo.es": "mundo-atletismo", "lanedata.es": "lanedata", "mateogsilvaa.github.io": "verifa11y", "tripfinder.es": "tripfinder", "aireclaro.netlify.app": "aireclaro" };
+  const lite = matchMedia("(max-width: 860px), (hover: none), (pointer: coarse)").matches || !!(navigator.connection && navigator.connection.saveData);
   const fit = (box) => { const f = box.querySelector("iframe"); if (f) f.style.transform = `scale(${box.clientWidth / 1440})`; };
   const mount = (box) => {
     if (box.querySelector("iframe")) return;
-    box.classList.add("wait");
+    const ph = box.querySelector(".live__ph");
+    if (!ph) box.classList.add("wait");
     const f = document.createElement("iframe");
-    f.src = box.dataset.src; f.tabIndex = -1; f.setAttribute("aria-hidden", "true");
-    const done = () => { f.classList.add("on"); box.classList.remove("wait"); };
-    f.addEventListener("load", done); setTimeout(done, 6000);
+    f.src = box.dataset.src; f.tabIndex = -1; f.setAttribute("aria-hidden", "true"); f.loading = "lazy";
+    const done = () => { f.classList.add("on"); box.classList.remove("wait"); box.classList.add("ready"); };
+    f.addEventListener("load", () => setTimeout(done, 400)); setTimeout(done, 6000);
     box.prepend(f); fit(box); new ResizeObserver(() => fit(box)).observe(box);
   };
   const lazy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { mount(e.target); lazy.unobserve(e.target); } }), { rootMargin: "300px 600px" });
-  document.querySelectorAll(".live[data-src]").forEach((el) => lazy.observe(el));
+  document.querySelectorAll(".live[data-src]").forEach((el) => {
+    if (el.querySelector(".live__shot")) return; // ya tiene su imagen fija
+    let id = ""; try { id = SHOT[new URL(el.dataset.src).hostname] || ""; } catch (e) {}
+    if (id) { const im = new Image(); im.className = "live__shot live__ph"; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = `/assets/shots/${id}.jpg`; el.append(im); }
+    if (lite && id) return;
+    lazy.observe(el);
+  });
 
   // Copiar el correo
   document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {

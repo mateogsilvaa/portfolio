@@ -29,7 +29,7 @@
   document.body.insertAdjacentHTML("afterbegin", `
     <div class="prog" aria-hidden="true"></div>
     <header class="top mono" id="top">
-      <div class="top__l"><a class="top__logo" href="${base}" aria-label="${L("Inicio", "Home")}"><img class="mk" src="/assets/brand/logo-m.svg" alt="m."></a></div>
+      <div class="top__l"><a class="top__logo" href="${base}" aria-label="${L("Inicio", "Home")}"><img class="mk" src="/assets/brand/logo-m-mono-white.svg" alt="m."></a></div>
       <div class="top__r"><a class="lang" href="${other}${location.hash}" hreflang="${en ? "es" : "en"}" lang="${en ? "es" : "en"}" aria-label="${L("Read in English", "Leer en español")}"><span${en ? "" : ' class="on"'}>ES</span><i>/</i><span${en ? ' class="on"' : ""}>EN</span></a>
       <button class="burger" type="button" aria-expanded="false" aria-controls="menu">
         <span class="burger__word"><span>${L("Menú", "Menu")}</span><span>${L("Cerrar", "Close")}</span></span>
@@ -153,11 +153,7 @@
 // Cabecera: se esconde al bajar y reaparece al subir
 (() => {
   const t = document.querySelector(".top"); if (!t) return; let y0 = scrollY;
-  const ph = document.querySelector(".page-hero");
-  const paint = () => { const y = scrollY, dark = !!ph && y + 50 < ph.offsetTop + ph.offsetHeight; t.classList.toggle("dark", dark); t.classList.toggle("solid", !dark && y > 10); };
-  paint(); addEventListener("resize", paint);
   addEventListener("scroll", () => {
-    paint();
     const y = scrollY;
     if (Math.abs(y - y0) < 8) return;
     t.classList.toggle("hide", y > y0 && y > 120 && !document.documentElement.classList.contains("menu-open") && !document.body.classList.contains("menu-open"));

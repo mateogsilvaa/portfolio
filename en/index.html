@@ -123,13 +123,38 @@
 .end__foot nav { display: flex; flex-wrap: wrap; gap: 22px; }
 .end__foot a:hover { color: var(--hot); }
 @media (prefers-reduced-motion: reduce) { .hero__name i, .hero__meta div { transform: none !important; opacity: 1 !important; } .hero__meta::before { transform: none; } }
+/* Entrada: pantalla azul con el logo, hay que pulsar para entrar */
+.splash { display: none; }
+.splash-on body { overflow: hidden; }
+.splash-on .splash { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; width: 100%; border: 0; background: var(--hot); color: #fff; cursor: pointer; transition: transform 1s var(--ease); }
+.splash img { width: clamp(150px, 20vw, 280px); transition: transform 1s var(--ease), opacity .6s; animation: breathe 2.6s ease-in-out infinite; }
+.splash .mono { position: absolute; bottom: 36px; left: 0; right: 0; text-align: center; opacity: .8; animation: blink 2.6s ease-in-out infinite; }
+.splash:hover img { animation-play-state: paused; transform: scale(1.06) rotate(-4deg); }
+.splash.out { transform: translateY(-100%); }
+.splash.out img { transform: translateY(30vh) scale(.6); opacity: 0; }
+@keyframes breathe { 50% { transform: scale(1.04); } }
+@keyframes blink { 50% { opacity: .45; } }
+.splash-on .hero__name i, .splash-on .hero__bar > * { animation-play-state: paused; }
+
+/* Portada: línea y accesos bajo el nombre */
+.hero__bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--ink); }
+.hero__bar > * { opacity: 0; animation: fade .9s var(--ease) .6s forwards; }
+.hero__bar p { font-size: clamp(16px, 1.4vw, 20px); line-height: 1.4; max-width: 46ch; }
+.hero__bar p b { font-weight: 600; }
+.hero__acts { display: flex; gap: 10px; flex-wrap: wrap; animation-delay: .72s !important; }
+@media (prefers-reduced-motion: reduce) { .hero__bar > * { opacity: 1; animation: none; } .splash img, .splash .mono { animation: none; } }
 </style>
-<script>document.documentElement.classList.add("js");</script>
+<script>document.documentElement.classList.add("js");try{if(!sessionStorage.getItem("mgs-in")&&!sessionStorage.getItem("mgs-nav")&&!location.hash)document.documentElement.classList.add("splash-on")}catch(e){}</script>
 </head>
 <body data-page="inicio">
+<button class="splash" type="button" aria-label="Enter the site"><img src="/assets/brand/logo-m-splash.svg" alt="m."><span class="mono">Click to enter</span></button>
 <main>
 <section class="hero" id="inicio">
   <h1 class="hero__name"><span><i>Mateo</i></span><span><i>González</i></span><span><i>Silva<b class="dot">.</b></i></span></h1>
+  <div class="hero__bar">
+    <p>I study <b>computer engineering and AI</b>, I compete in <b>athletics</b> and build my own projects. Madrid.</p>
+    <div class="hero__acts"><a class="btn btn--hot" href="#proyectos"><span class="t" data-t="See projects ↓">See projects ↓</span></a><a class="btn btn--line" href="#contacto"><span class="t" data-t="Contact">Contact</span></a></div>
+  </div>
 </section>
 
 
@@ -233,7 +258,7 @@ mail.innerHTML = mail.innerHTML.split(/(<br>)/).map((p) => p === "<br>" ? p : [.
 <script>
 // Sobre mí: cada palabra se ilumina según avanzas
 (() => {
-  const p = document.querySelector(".about__txt"), hot = ["engineering", "artificial", "intelligence,", "athletics", "websites."];
+  const p = document.querySelector(".about__txt"), hot = ["ingeniería", "informática", "inteligencia", "artificial,", "athletics", "webs."];
   p.innerHTML = p.textContent.trim().split(/\s+/).map((w) => `<span class="w${hot.includes(w) ? " hot" : ""}">${w}</span> `).join("");
   const ws = [...p.querySelectorAll(".w")]; let r = 0;
   const run = () => { r = 0; const b = p.getBoundingClientRect(), k = (innerHeight * .85 - b.top) / (b.height + innerHeight * .35);
@@ -246,7 +271,8 @@ mail.innerHTML = mail.innerHTML.split(/(<br>)/).map((p) => p === "<br>" ? p : [.
 (() => {
   if (MGS.reduce) return;
   const ls = [...document.querySelectorAll(".hero__name span")]; let r = 0;
-  setTimeout(() => ls.forEach((l) => { const i = l.firstElementChild; i.style.transform = "none"; i.style.animation = "none"; }), 1400);
+  const freeze = () => setTimeout(() => ls.forEach((l) => { const i = l.firstElementChild; i.style.transform = "none"; i.style.animation = "none"; }), 1400);
+  if (document.documentElement.classList.contains("splash-on")) addEventListener("mgs:enter", freeze, { once: true }); else freeze();
   addEventListener("scroll", () => { if (r) return; r = requestAnimationFrame(() => { r = 0;
     const k = Math.min(1, scrollY / innerHeight);
     if (getComputedStyle(ls[0].firstElementChild).animationName !== "none") return;
@@ -271,6 +297,26 @@ mail.innerHTML = mail.innerHTML.split(/(<br>)/).map((p) => p === "<br>" ? p : [.
   };
   addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(run); }, { passive: true });
   addEventListener("resize", run); run();
+})();
+</script>
+<script>
+// Entrada: al pulsar, la pantalla azul sube y arranca la portada
+(() => {
+  const root = document.documentElement, sp = document.querySelector(".splash");
+  if (!root.classList.contains("splash-on")) { sp.remove(); return; }
+  sp.focus({ preventScroll: true });
+  let done = false;
+  const enter = () => {
+    if (done) return; done = true;
+    try { sessionStorage.setItem("mgs-in", "1"); } catch (e) {}
+    const end = () => { root.classList.remove("splash-on"); sp.remove(); dispatchEvent(new Event("mgs:enter")); };
+    if (window.MGS && MGS.reduce) return end();
+    sp.classList.add("out"); setTimeout(end, 950);
+    setTimeout(() => root.classList.remove("splash-on"), 450);
+  };
+  sp.addEventListener("click", enter);
+  addEventListener("keydown", (e) => { if (!done && (e.key === "Enter" || e.key === " " || e.key === "ArrowDown")) { e.preventDefault(); enter(); } });
+  addEventListener("wheel", (e) => { if (e.deltaY > 0) enter(); }, { passive: true, once: true });
 })();
 </script>
 </body>

@@ -331,7 +331,8 @@ img { display: block; max-width: 100%; }
 .lang:hover span { opacity: 1; }
 
 /* Logo */
-.mk { width: 34px; height: 34px; display: block; }
+.top__logo .mk { height: 22px; width: auto; display: block; }
+.ft__brand .mk { height: 30px; width: auto; flex: none; margin-top: 4px; }
 
 /* Pie: bloque oscuro */
 .ft { margin-top: clamp(90px, 11vw, 150px); background: var(--ink); color: var(--bg); border-radius: 28px 28px 0 0; padding: clamp(36px, 5vw, 64px) var(--pad) 22px; }
@@ -342,7 +343,6 @@ img { display: block; max-width: 100%; }
 .ft__mail { display: block; font-weight: 900; letter-spacing: -.045em; line-height: 1; font-size: clamp(30px, 5vw, 64px); }
 .ft__grid { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 32px; }
 .ft__brand { display: flex; gap: 14px; align-items: flex-start; }
-.ft__brand .mk { width: 44px; height: 44px; flex: none; color: var(--bg); }
 .ft__brand b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
 .ft__brand span span { display: block; margin-top: 4px; color: #8f8a80; font-size: 14px; line-height: 1.4; }
 .ft nav { display: flex; flex-direction: column; gap: 9px; font-size: 15px; }

@@ -8,7 +8,7 @@
 "Copiar correo": "Copy email",
 "Descargar CV ↓": "Download CV ↓",
 "Mateo González Silva · Ingeniería, IA y atletismo": "Mateo González Silva · Engineering, AI and athletics",
-"Estudio": "Studying",
+"Estudio": "I study",
 "Ing. Informática + IA aplicada a la Robótica": "Computer Engineering + AI for Robotics",
 "Universidad": "University",
 "Francisco de Vitoria, 2025 — 2029": "Francisco de Vitoria, 2025 — 2029",
@@ -274,5 +274,13 @@
 "Cada arreglo se prueba en Chromium: que el fallo desaparezca, que no aparezca otro, que no se oculte nada y que la navegación con teclado siga igual.": "Every fix is tested in Chromium: the issue must be gone, nothing new may break, nothing may be hidden and keyboard navigation must stay the same.",
 "Para agentes de IA": "For AI agents",
 "Incluye un servidor MCP para Claude Code, Cursor y otros, y una GitHub Action para revisar pull requests. Sin cuenta y sin telemetría.": "It ships an MCP server for Claude Code, Cursor and others, and a GitHub Action to review pull requests. No account and no telemetry.",
-"Licencia": "Licence"
+"Licencia": "Licence",
+"Entrar en la web": "Enter the site",
+"Pulsa para entrar": "Click to enter",
+", compito en": ", I compete in",
+"y construyo proyectos propios. Madrid.": "and build my own projects. Madrid.",
+"ingeniería informática e IA": "computer engineering and AI",
+"atletismo": "athletics",
+"Ver proyectos ↓": "See projects ↓",
+"Contacto": "Contact"
 }
